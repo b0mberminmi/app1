@@ -1,50 +1,126 @@
-# Welcome to your Expo app 👋
+# Enlace con video mostrando el funcionamiento de la app
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Link a YouTube: https://youtube.com/shorts/Ti8y53_Rkrk?feature=share
 
-## Get started
+# App de Autenticación con React Native y Expo 🔐
 
-1. Install dependencies
+Aplicación móvil desarrollada con React Native y Expo que implementa un sistema de autenticación básico con navegación por tabs. Esta documentación explica la estructura, cómo ejecutar el proyecto y cómo funciona la autenticación.
 
-   ```bash
-   npm install
-   ```
+## 🚀 Características
 
-2. Start the app
+- Inicio de sesión mediante email y contraseña
+- Validación en tiempo real del formato de email en el formulario
+- Navegación por pestañas (Tabs) con feedback háptico
+- Context API para gestionar el estado de autenticación
+- Iconos multiplataforma: SF Symbols en iOS y Material Icons en Android/web
 
-   ```bash
-   npx expo start
-   ```
+## 🛠️ Tecnologías
 
-In the output, you'll find options to open the app in a
+- React Native + Expo
+- Expo Router (file-based routing)
+- TypeScript
+- React Context API
+- expo-symbols / @expo/vector-icons
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+## 📁 Estructura principal
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+Rama reducida de los archivos más relevantes:
 
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
+```
+app/
+├── _layout.tsx            # Root layout: provee AuthProvider y Stack
+├── login.tsx              # Pantalla de login
+├── (tabs)/                # Rutas anidadas en tabs
+│   ├── _layout.tsx        # Layout de tabs (tabBar, iconos)
+│   ├── index.tsx          # Home (pantalla principal)
+│   └── profile.tsx        # Perfil de usuario
+components/
+├── context/
+│   └── auth-context.tsx   # Contexto de autenticación (login/logout/validaciones)
+└── ui/
+    └── icon-symbol.tsx    # Mapeo de SF Symbols a MaterialIcons (fallback)
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+## 🔧 Instalación y ejecución
 
-## Learn more
+1. Instala dependencias
 
-To learn more about developing your project with Expo, look at the following resources:
+```powershell
+npm install
+```
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+2. Inicia la aplicación (abrirá el panel de Expo)
 
-## Join the community
+```powershell
+npx expo start
+```
 
-Join our community of developers creating universal apps.
+Abre la app en un emulador o dispositivo con Expo Go / development build según prefieras.
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+## 🔑 Reglas de autenticación (demo)
+
+Esta app usa reglas de ejemplo para facilitar pruebas locales:
+
+- Email: debe tener formato válido (ej. usuario@dominio.com)
+- Contraseña: la contraseña válida por defecto es `1234`
+
+Estas reglas están implementadas en `components/context/auth-context.tsx`.
+
+## 🧭 Uso del contexto de autenticación
+
+El contexto expone las funciones y valores principales para integrar autenticación en los componentes:
+
+- `user`: información del usuario activo (o `null` si no hay sesión)
+- `login(username, password)`: intenta iniciar sesión; retorna `true` si tuvo éxito
+- `logout()`: cierra la sesión
+- `isValidEmail(email)`: valida el formato delemail
+- `isValidPassword(password)`: valida la contraseña según la regla usada
+
+Ejemplo de uso en un componente:
+
+```tsx
+import { useAuth } from '@/components/context/auth-context';
+
+// En tu componente
+const { user, login, logout, isValidEmail } = useAuth();
+
+// Login
+const handleLogin = (email, password) => {
+  if (login(email, password)) {
+    // Login exitoso
+  }
+};
+
+// Logout
+const handleLogout = () => {
+  logout();
+};
+```
+
+## 📱 Comportamiento de la UI
+
+- El formulario de login valida en tiempo real el email y muestra un mensaje si el formato es inválido.
+- Si las credenciales son correctas (email con formato válido + contraseña `1234`), el contexto establece el usuario y el componente de login navega a `/(tabs)`.
+- El botón de logout llama a `logout()` y redirige a la pantalla de login.
+
+## 🖼️ Iconos multiplataforma
+
+En iOS la app usa SF Symbols directamente. En Android/web se usa `@expo/vector-icons` (MaterialIcons) como fallback. Si un SF Symbol no tiene mapeo en `MAPPING` dentro de `components/ui/icon-symbol.tsx`, el icono puede aparecer vacío.
+
+Para añadir/ajustar un icono que no se ve:
+
+1. Abrir `components/ui/icon-symbol.tsx` y añadir la entrada correspondiente en `MAPPING`, por ejemplo:
+
+```ts
+'person.fill': 'person',
+```
+
+2. Usar `IconSymbol` con el nombre SF Symbol en los tabs o componentes.
+
+## 📝 Notas y recomendaciones
+
+- Este proyecto es de ejemplo para propósitos educativos; no usar las reglas de contraseña fijas (`1234`) en producción.
+- Para producción, reemplaza la lógica de autenticación por llamadas a un backend seguro y maneja tokens/sesiones.
+- Puedes extender el `AuthContext` para persistir la sesión (AsyncStorage) o integrar OAuth.
+
+

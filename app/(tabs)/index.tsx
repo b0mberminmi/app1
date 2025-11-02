@@ -1,98 +1,90 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+// Importaciones necesarias para el componente
+import { Text } from '@react-navigation/elements'; // Componente Text de React Navigation
+import { useRouter } from 'expo-router'; // Hook de navegación
+import React from 'react';
+import { Pressable, StyleSheet, View } from 'react-native'; // Componentes base de React Native
+import { useAuth } from '../../components/context/auth-context'; // Hook personalizado de autenticación
 
-import { HelloWave } from '@/components/hello-wave';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Link } from 'expo-router';
-
+/**
+ * HomeScreen - Pantalla principal de la aplicación
+ * Muestra la información del usuario y permite cerrar sesión
+ */
 export default function HomeScreen() {
-  return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <Link href="/modal">
-          <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-          </Link.Trigger>
-          <Link.Preview />
-          <Link.Menu>
-            <Link.MenuAction title="Action" icon="cube" onPress={() => alert('Action pressed')} />
-            <Link.MenuAction
-              title="Share"
-              icon="square.and.arrow.up"
-              onPress={() => alert('Share pressed')}
-            />
-            <Link.Menu title="More" icon="ellipsis">
-              <Link.MenuAction
-                title="Delete"
-                icon="trash"
-                destructive
-                onPress={() => alert('Delete pressed')}
-              />
-            </Link.Menu>
-          </Link.Menu>
-        </Link>
+  // Obtener información del usuario y función de logout del contexto de autenticación
+  const {user, logout} = useAuth();
+  const router = useRouter();  // Hook para manejo de navegación
 
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+  /**
+   * Maneja el cierre de sesión
+   * Ejecuta logout del contexto y redirecciona al login
+   */
+  const handleLogout = () => {
+    logout();                  // Limpia la información del usuario
+    router.replace("/login");  // Navega a la pantalla de login
+  };
+
+
+  return (
+    <View style={styles.container}>
+      {/* Título de la aplicación */}
+      <Text style={styles.headerText}>Mi APP</Text>
+
+      {/* Mensaje de bienvenida personalizado con el nombre del usuario */}
+      <Text style={styles.subText}>¡Bienvenido {user?.name}!</Text>
+
+      {/* Botón de cierre de sesión */}
+      <Pressable onPress={handleLogout} style={styles.button}>
+        <Text style={styles.buttonText}>Logout</Text>
+      </Pressable>
+    </View>
   );
 }
 
+/**
+ * Estilos para el componente HomeScreen
+ * Utiliza StyleSheet.create para optimizar el rendimiento
+ */
 const styles = StyleSheet.create({
+  container: {
+    flex: 1,                  // Usa todo el espacio disponible
+    padding: 16,              // Espaciado interno
+    alignItems: 'center',     // Centra elementos horizontalmente
+    justifyContent: 'center', // Centra elementos verticalmente
+  },
   titleContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
+    flexDirection: 'row',     // Elementos en fila horizontal
+    alignItems: 'center',     // Alineación vertical centrada
+    gap: 8,                  // Espacio entre elementos
   },
   stepContainer: {
-    gap: 8,
-    marginBottom: 8,
+    gap: 8,                  // Espacio entre elementos
+    marginBottom: 8,         // Margen inferior
   },
   reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
+    height: 178,             // Altura fija del logo
+    width: 290,              // Ancho fijo del logo
+    bottom: 0,               // Posicionado en la parte inferior
+    left: 0,                // Posicionado a la izquierda
+    position: 'absolute',    // Posicionamiento absoluto
+  },
+  headerText: {
+    fontSize: 24,            // Tamaño de fuente grande para el título
+    fontWeight: 'bold',      // Texto en negrita
+  },
+  subText: {
+    fontSize: 18,            // Tamaño de fuente para subtítulo
+    marginTop: 8,           // Espacio superior
+  },
+  button: {
+    marginTop: 20,           // Espacio superior
+    paddingVertical: 10,     // Relleno vertical
+    paddingHorizontal: 20,   // Relleno horizontal
+    backgroundColor: '#007AFF', // Color azul iOS
+    borderRadius: 5,         // Bordes redondeados
+  },
+  buttonText: {
+    color: '#FFFFFF',        // Texto blanco
+    fontSize: 16,            // Tamaño de fuente
+    fontWeight: 'bold',      // Texto en negrita
   },
 });
